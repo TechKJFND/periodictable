@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Periodic Table Adventure ⚗️ // ELEMENTAL VAULT</title>
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --panel-bg: rgba(15, 23, 42, 0.75);
+      --panel-border: rgba(56, 189, 248, 0.2);
+      --accent-reactive: #f43f5e;
+      --accent-noble: #c084fc;
+      --accent-alkali: #fb923c;
+      --accent-transition: #38bdf8;
+      --accent-metal: #4ade80;
+      --accent-nonmetal: #facc15;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Particle Grid Background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 80%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      z-index: -2;
+    }
+
+    /* Animated Glow Orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(140px);
+      z-index: -1;
+      opacity: 0.3;
+      animation: floatOrb 12s infinite alternate ease-in-out;
+    }
+
+    .orb-1 {
+      top: -10%;
+      left: 10%;
+      width: 500px;
+      height: 500px;
+      background: var(--accent-transition);
+    }
+
+    .orb-2 {
+      bottom: -10%;
+      right: 10%;
+      width: 550px;
+      height: 550px;
+      background: var(--accent-noble);
+      animation-delay: -6s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: scale(1) translate(0, 0); opacity: 0.25; }
+      100% { transform: scale(1.25) translate(40px, -30px); opacity: 0.4; }
+    }
+
+    /* Header */
+    header {
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--panel-border);
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--accent-transition), var(--accent-noble));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      color: var(--text-muted);
+    }
+
+    .stat-val {
+      color: var(--accent-transition);
+      font-weight: bold;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 2rem 2.5rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .sys-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-transition);
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 0.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      margin-bottom: 0.75rem;
+      line-height: 1.1;
+      letter-spacing: -1px;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      max-width: 680px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* NEW FEATURE: Molecular Reaction Chamber */
+    .chamber-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 2.5rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .chamber-header {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--accent-transition);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slots-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .element-slot {
+      width: 90px;
+      height: 90px;
+      border: 2px dashed var(--panel-border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+      font-family: var(--font-mono);
+    }
+
+    .element-slot.filled {
+      border-style: solid;
+      border-color: var(--accent-transition);
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+    }
+
+    .slot-symbol {
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+
+    .slot-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .chamber-controls {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .btn-action {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action:hover {
+      background: var(--accent-transition);
+      color: #000;
+      font-weight: bold;
+      box-shadow: 0 0 12px var(--accent-transition);
+    }
+
+    .btn-clear:hover {
+      background: var(--accent-reactive);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-reactive);
+    }
+
+    .reaction-output {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 1.5rem;
+      margin-top: 1rem;
+      color: var(--accent-metal);
+    }
+
+    /* Grid Section */
+    .section-header {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-header::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--panel-border);
+    }
+
+    .elements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Dynamic Element Cards */
+    .element-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .element-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--card-color, var(--accent-transition));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+
+    .element-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--card-color, var(--accent-transition));
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6), 0 0 20px -5px var(--card-glow, rgba(56, 189, 248, 0.2));
+    }
+
+    .element-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .atomic-num {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .element-symbol {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--card-color, var(--text-main));
+      text-shadow: 0 0 10px var(--card-glow, transparent);
+      margin-bottom: 0.2rem;
+    }
+
+    .element-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .category-badge {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--panel-border);
+      color: var(--card-color, var(--text-muted));
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .element-desc {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-inspect {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .element-card:hover .btn-inspect {
+      background: var(--card-color, var(--accent-transition));
+      color: #000;
+      font-weight: 700;
+      border-color: var(--card-color, var(--accent-transition));
+    }
+
+    .btn-add-chamber {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--panel-border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-add-chamber:hover {
+      border-color: var(--accent-transition);
+      color: var(--accent-transition);
+    }
+
+    /* Modal / Deep Data View */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-content {
+      background: #0f172a;
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      max-width: 550px;
+      width: 100%;
+      padding: 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+      position: relative;
+      transform: scale(0.95);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--panel-border);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-header-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-transition);
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .data-item {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 0.75rem;
+      border-radius: 8px;
+    }
+
+    .data-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .data-val {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .fact-box {
+      background: rgba(56, 189, 248, 0.05);
+      border-left: 3px solid var(--accent-transition);
+      padding: 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    /* Category Specific Styling */
+    .cat-reactive { --card-color: var(--accent-reactive); --card-glow: rgba(244, 63, 94, 0.3); }
+    .cat-noble { --card-color: var(--accent-noble); --card-glow: rgba(192, 132, 252, 0.3); }
+    .cat-alkali { --card-color: var(--accent-alkali); --card-glow: rgba(251, 146, 60, 0.3); }
+    .cat-transition { --card-color: var(--accent-transition); --card-glow: rgba(56, 189, 248, 0.3); }
+    .cat-metal { --card-color: var(--accent-metal); --card-glow: rgba(74, 222, 128, 0.3); }
+    .cat-nonmetal { --card-color: var(--accent-nonmetal); --card-glow: rgba(250, 204, 21, 0.3); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--panel-border);
+      padding: 2rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(9, 13, 22, 0.9);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-title">⚗️ ELEMENTAL VAULT</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">
+        <span>DISCOVERED:</span>
+        <span class="stat-val" id="discoveredCount">0/6</span>
+      </div>
+      <div class="stat-pill">
+        <span>CHAMBER:</span>
+        <span class="stat-val" id="chamberStatus">READY</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-banner">
+      <div class="sys-tag">🧪 INTERACTIVE DATABASE // LAB READY</div>
+      <h1 class="hero-title">Periodic Table Adventure</h1>
+      <p class="hero-desc">Explore fundamental building blocks of the universe. Click elements to inspect properties or load them into the Reaction Chamber to synthesize compounds.</p>
+    </section>
+
+    <!-- NEW FEATURE: Interactive Reaction Chamber -->
+    <section class="chamber-box">
+      <div class="chamber-header">
+        <span>🔬 Reaction Chamber (Synthesis Tool)</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">Load 2 elements to test bonding</span>
+      </div>
+      <div class="slots-wrapper">
+        <div class="element-slot" id="slot1">
+          <span class="slot-symbol" id="slot1Sym">?</span>
+          <span class="slot-label" id="slot1Name">Slot A</span>
+        </div>
+        <div style="font-family: var(--font-mono); font-size: 1.5rem; color: var(--text-muted);">+</div>
+        <div class="element-slot" id="slot2">
+          <span class="slot-symbol" id="slot2Sym">?</span>
+          <span class="slot-label" id="slot2Name">Slot B</span>
+        </div>
+      </div>
+      <div class="chamber-controls">
+        <button class="btn-action" onclick="synthesize()">SYNTHESIZE COMPOUND</button>
+        <button class="btn-action btn-clear" onclick="clearChamber()">RESET</button>
+      </div>
+      <div class="reaction-output" id="reactionResult">>> Select elements below and click "+ Chamber" to load...</div>
+    </section>
+
+    <div class="section-header">Primary Element Sectors</div>
+
+    <div class="elements-grid">
+      <!-- Hydrogen -->
+      <div class="element-card cat-nonmetal">
+        <div>
+          <div class="card-top">
+            <span class="atomic-num">01</span>
+            <span class="category-badge">NONMETAL</span>
+          </div>
+          <div class="element-symbol">H</div>
+          <h2 class="element-name">Hydrogen</h2>
+          <p class="element-desc">Lightest and most abundant chemical element in the observable universe.</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn-inspect" onclick="inspectElement('Hydrogen', 'H', '1', '1.008 u', 'Nonmetal', 'Gas', 'Fuses into Helium inside stars, powering suns across galaxies.')">INSPECT</button>
+          <button class="btn-add-chamber" onclick="addToChamber('H', 'Hydrogen')">+ Chamber</button>
+        </div>
+      </div>
+
+      <!-- Oxygen -->
+      <div class="element-card cat-reactive">
+        <div>
+          <div class="card-top">
+            <span class="atomic-num">08</span>
+            <span class="category-badge">REACTIVE NONMETAL</span>
+          </div>
+          <div class="element-symbol">O</div>
+          <h2 class="element-name">Oxygen</h2>
+          <p class="element-desc">Highly reactive nonmetal and oxidizing agent essential for organic respiration.</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn-inspect" onclick="inspectElement('Oxygen', 'O', '8', '15.999 u', 'Reactive Nonmetal', 'Gas', 'Makes up ~21% of Earth\'s atmosphere and 65% of human body mass.')">INSPECT</button>
+          <button class="btn-add-chamber" onclick="addToChamber('O', 'Oxygen')">+ Chamber</button>
+        </div>
+      </div>
+
+      <!-- Sodium -->
+      <div class="element-card cat-alkali">
+        <div>
+          <div class="card-top">
+            <span class="atomic-num">11</span>
+            <span class="category-badge">ALKALI METAL</span>
+          </div>
+          <div class="element-symbol">Na</div>
+          <h2 class="element-name">Sodium</h2>
+          <p class="element-desc">Soft, silvery-white, highly reactive metal that reacts vigorously with water.</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn-inspect" onclick="inspectElement('Sodium', 'Na', '11', '22.990 u', 'Alkali Metal', 'Solid', 'So soft it can be cut with a butter knife, but explodes in contact with moisture.')">INSPECT</button>
+          <button class="btn-add-chamber" onclick="addToChamber('Na', 'Sodium')">+ Chamber</button>
+        </div>
+      </div>
+
+      <!-- Chlorine -->
+      <div class="element-card cat-reactive">
+        <div>
+          <div class="card-top">
+            <span class="atomic-num">17</span>
+            <span class="category-badge">HALOGEN</span>
+          </div>
+          <div class="element-symbol">Cl</div>
+          <h2 class="element-name">Chlorine</h2>
+          <p class="element-desc">Yellow-green toxic halogen gas widely used for sanitation and synthesis.</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn-inspect" onclick="inspectElement('Chlorine', 'Cl', '17', '35.45 u', 'Halogen', 'Gas', 'Combined with Sodium, it forms common table salt (NaCl).')">INSPECT</button>
+          <button class="btn-add-chamber" onclick="addToChamber('Cl', 'Chlorine')">+ Chamber</button>
+        </div>
+      </div>
+
+      <!-- Gold -->
+      <div class="element-card cat-transition">
+        <div>
+          <div class="card-top">
+            <span class="atomic-num">79</span>
+            <span class="category-badge">TRANSITION METAL</span>
+          </div>
+          <div class="element-symbol">Au</div>
+          <h2 class="element-name">Gold</h2>
+          <p class="element-desc">Dense, corrosion-resistant noble metal valued for electronics and currency.</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn-inspect" onclick="inspectElement('Gold', 'Au', '79', '196.97 u', 'Transition Metal', 'Solid', 'Extremely ductile: 1 gram of gold can be stretched into a 2-kilometer wire.')">INSPECT</button>
+          <button class="btn-add-chamber" onclick="addToChamber('Au', 'Gold')">+ Chamber</button>
+        </div>
+      </div>
+
+      <!-- Helium -->
+      <div class="element-card cat-noble">
+        <div>
+          <div class="card-top">
+            <span class="atomic-num">02</span>
+            <span class="category-badge">NOBLE GAS</span>
+          </div>
+          <div class="element-symbol">He</div>
+          <h2 class="element-name">Helium</h2>
+          <p class="element-desc">Colorless, odorless, inert gas with the lowest boiling point of any element.</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn-inspect" onclick="inspectElement('Helium', 'He', '2', '4.0026 u', 'Noble Gas', 'Gas', 'Second most abundant element in universe, yet rare on Earth.')">INSPECT</button>
+          <button class="btn-add-chamber" onclick="addToChamber('He', 'Helium')">+ Chamber</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Element Inspection Modal -->
+  <div class="modal-overlay" id="inspectModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeInspect()">&times;</button>
+      <div class="modal-header-badge" id="mNumber">ATOMIC NUMBER: --</div>
+      <h2 class="modal-title" id="mTitle">Element Name</h2>
+      
+      <div class="data-grid">
+        <div class="data-item">
+          <div class="data-label">SYMBOL</div>
+          <div class="data-val" id="mSymbol">--</div>
+        </div>
+        <div class="data-item">
+          <div class="data-label">ATOMIC MASS</div>
+          <div class="data-val" id="mMass">--</div>
+        </div>
+        <div class="data-item">
+          <div class="data-label">CATEGORY</div>
+          <div class="data-val" id="mCat">--</div>
+        </div>
+        <div class="data-item">
+          <div class="data-label">STATE (STP)</div>
+          <div class="data-val" id="mState">--</div>
+        </div>
+      </div>
+
+      <div class="fact-box" id="mFact">
+        Loading element data...
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    ELEMENTAL VAULT // PERIODIC ADVENTURE SYSTEM &copy; 2026
+  </footer>
+
+  <script>
+    let discovered = new Set();
+    let slotA = null;
+    let slotB = null;
+
+    function inspectElement(name, symbol, num, mass, cat, state, fact) {
+      document.getElementById('mTitle').innerText = name + ` (${symbol})`;
+      document.getElementById('mNumber').innerText = `ATOMIC NUMBER: ${num}`;
+      document.getElementById('mSymbol').innerText = symbol;
+      document.getElementById('mMass').innerText = mass;
+      document.getElementById('mCat').innerText = cat;
+      document.getElementById('mState').innerText = state;
+      document.getElementById('mFact').innerText = "💡 FUN FACT: " + fact;
+
+      // Track discovery progress
+      discovered.add(symbol);
+      document.getElementById('discoveredCount').innerText = `${discovered.size}/6`;
+
+      const modal = document.getElementById('inspectModal');
+      modal.classList.add('active');
+    }
+
+    function closeInspect() {
+      document.getElementById('inspectModal').classList.remove('active');
+    }
+
+    function addToChamber(symbol, name) {
+      const s1 = document.getElementById('slot1');
+      const s2 = document.getElementById('slot2');
+
+      if (!slotA) {
+        slotA = { symbol, name };
+        document.getElementById('slot1Sym').innerText = symbol;
+        document.getElementById('slot1Name').innerText = name;
+        s1.classList.add('filled');
+      } else if (!slotB) {
+        slotB = { symbol, name };
+        document.getElementById('slot2Sym').innerText = symbol;
+        document.getElementById('slot2Name').innerText = name;
+        s2.classList.add('filled');
+      } else {
+        document.getElementById('reactionResult').innerText = ">> Chamber full! Clear slots first to test new synthesis.";
+        document.getElementById('reactionResult').style.color = 'var(--accent-reactive)';
+      }
+    }
+
+    function clearChamber() {
+      slotA = null;
+      slotB = null;
+      document.getElementById('slot1Sym').innerText = '?';
+      document.getElementById('slot1Name').innerText = 'Slot A';
+      document.getElementById('slot2Sym').innerText = '?';
+      document.getElementById('slot2Name').innerText = 'Slot B';
+      document.getElementById('slot1').classList.remove('filled');
+      document.getElementById('slot2').classList.remove('filled');
+      document.getElementById('reactionResult').innerText = ">> Chamber reset. Load elements to synthesize.";
+      document.getElementById('reactionResult').style.color = 'var(--accent-metal)';
+    }
+
+    function synthesize() {
+      const res = document.getElementById('reactionResult');
+      if (!slotA || !slotB) {
+        res.innerText = ">> ERROR: Need 2 elements loaded in chamber to run reaction!";
+        res.style.color = 'var(--accent-reactive)';
+        return;
+      }
+
+      const pair = [slotA.symbol, slotB.symbol].sort().join('+');
+
+      if (pair === 'H+O') {
+        res.innerText = ">> SUCCESS: Synthesized Water (H2O)! Crucial for organic life.";
+        res.style.color = 'var(--accent-transition)';
+      } else if (pair === 'Cl+Na') {
+        res.innerText = ">> SUCCESS: Synthesized Sodium Chloride (NaCl) / Table Salt!";
+        res.style.color = 'var(--accent-metal)';
+      } else if (pair === 'H+H') {
+        res.innerText = ">> SUCCESS: Formed Diatomic Hydrogen (H2) Gas!";
+        res.style.color = 'var(--accent-nonmetal)';
+      } else if (slotA.symbol === 'He' || slotB.symbol === 'He') {
+        res.innerText = ">> REACTION FAILED: Helium is a Noble Gas and refuses to bond!";
+        res.style.color = 'var(--accent-noble)';
+      } else {
+        res.innerText = `>> REACTION STABLE: Mixed ${slotA.symbol} + ${slotB.symbol} (No major compound reaction recorded).`;
+        res.style.color = 'var(--text-muted)';
+      }
+    }
+  </script>
+</body>
+</html>
